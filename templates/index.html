@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My AI Agent</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f8;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .container {
+            background: white;
+            width: 500px;
+            height: 550px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        #chat {
+            height: 380px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f7f7f7;
+        }
+
+        input {
+            width: 75%;
+            padding: 12px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 8px;
+            border-radius: 8px;
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🤖 My AI Agent</h2>
+
+    <div id="chat">
+        <div class="message">
+            Hello! Ask me anything.
+        </div>
+    </div>
+
+    <input
+        id="prompt"
+        placeholder="Enter your prompt..."
+    >
+
+    <button onclick="sendMessage()">Send</button>
+
+</div>
+
+<script>
+
+async function sendMessage() {
+
+    let input = document.getElementById("prompt");
+    let chat = document.getElementById("chat");
+
+    let prompt = input.value.trim();
+
+    if (!prompt) return;
+
+    let userMessage = document.createElement("div");
+    userMessage.className = "message";
+    userMessage.textContent = "You: " + prompt;
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    let aiMessage = document.createElement("div");
+    aiMessage.className = "message";
+    aiMessage.textContent = "AI: Thinking...";
+    chat.appendChild(aiMessage);
+
+    try {
+        let response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({prompt: prompt})
+        });
+
+        let data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong");
+        }
+
+        aiMessage.textContent = "AI: " + data.answer;
+
+    } catch (error) {
+        aiMessage.textContent = "Error: " + error.message;
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
