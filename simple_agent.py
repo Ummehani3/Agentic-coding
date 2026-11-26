@@ -3,7 +3,7 @@ import os
 import asyncio
 
 from dotenv import load_dotenv
-
+from web_search import web_search
 from agents import (
     Agent,
     Runner,
